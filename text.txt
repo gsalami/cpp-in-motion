@@ -6,7 +6,7 @@ Die Bilder für diesen Film berechnet ein Programm, das in C plus plus geschrieb
 
 C plus plus ist eine Programmiersprache. In diesem Programm hat jeder Punkt eine eigene Position und eine eigene Geschwindigkeit.
 
-Die Position ändert sich in dieser Zeile. Rechts steht die Geschwindigkeit, multipliziert mit der Zeit seit dem letzten Bild. Das Ergebnis kommt zur bisherigen Position dazu. Bei fünfundzwanzig Bildern pro Sekunde sind das acht Zentimeter pro Bild.
+Die Position ändert sich in dieser Zeile. Rechts steht die Geschwindigkeit, multipliziert mit der Zeit seit dem letzten Bild. Das Ergebnis kommt zur bisherigen Position dazu. Bei sechzig Bildern pro Sekunde rückt der Punkt pro Bild gut drei Zentimeter vor.
 
 Ein Compiler übersetzt den C plus plus Code in Maschinenbefehle. Die führt der Prozessor aus.
 
@@ -16,4 +16,4 @@ Wenn der Prozessor eine Position liest, lädt er gleich mehrere benachbarte Wert
 
 In einem Spiel bleiben bei sechzig Bildern pro Sekunde knapp siebzehn Millisekunden für ein ganzes Bild.
 
-In diesem Film sind es vierzig Millisekunden. Zwölftausend Punkte, fünfundzwanzig Bilder pro Sekunde. Das ergibt dreihunderttausend neue Positionen pro Sekunde.
+Auch dieser Film läuft mit sechzig Bildern pro Sekunde. Für zwölftausend Punkte berechnet das Programm also jede Sekunde siebenhundertzwanzigtausend Positionen.
