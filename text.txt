@@ -1,0 +1,19 @@
+Ein Lichtpunkt bewegt sich mit zwei Metern pro Sekunde nach rechts. Nach drei Sekunden ist er sechs Meter weiter.
+
+Für einen Punkt geht das im Kopf. Hier sind es zwölftausend.
+
+Die Bilder für diesen Film berechnet ein Programm, das in C plus plus geschrieben ist.
+
+C plus plus ist eine Programmiersprache. In diesem Programm hat jeder Punkt eine eigene Position und eine eigene Geschwindigkeit.
+
+Die Position ändert sich in dieser Zeile. Rechts steht die Geschwindigkeit, multipliziert mit der Zeit seit dem letzten Bild. Das Ergebnis kommt zur bisherigen Position dazu. Bei fünfundzwanzig Bildern pro Sekunde sind das acht Zentimeter pro Bild.
+
+Ein Compiler übersetzt den C plus plus Code in Maschinenbefehle. Die führt der Prozessor aus.
+
+Wie schnell das geht, hängt auch davon ab, wo die Werte im Speicher liegen. Hier stehen die Positionen direkt hintereinander.
+
+Wenn der Prozessor eine Position liest, lädt er gleich mehrere benachbarte Werte in seinen Cache. Beim nächsten Punkt hat er die Daten oft schon da.
+
+In einem Spiel bleiben bei sechzig Bildern pro Sekunde knapp siebzehn Millisekunden für ein ganzes Bild.
+
+In diesem Film sind es vierzig Millisekunden. Zwölftausend Punkte, fünfundzwanzig Bilder pro Sekunde. Das ergibt dreihunderttausend neue Positionen pro Sekunde.
