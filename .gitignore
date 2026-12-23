@@ -1,0 +1,7 @@
+/film
+*.raw
+*.mp3
+*.mp4
+*.png
+.env*
+.DS_Store
