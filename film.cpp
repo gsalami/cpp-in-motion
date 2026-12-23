@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 using namespace std;
-constexpr int W = 1920, H = 1080, N = 12000, F = 25, D = 84;
+constexpr int W = 1920, H = 1080, N = 12000, F = 60, D = 90;
 constexpr double tau = 6.283185307;
 double sat(double x) { return clamp(x, 0., 1.); }
 double s(double x) {
@@ -156,8 +156,8 @@ P path(int i, double t) {
 }
 // Map narration cues in seconds to the choreography.
 double timeline(double sec) {
-  double times[] = {0,  8.9, 11.6, 14.25, 16.7, 24.7, 28, 33, 36,
-                    41, 48,  52,   56,    64,   70.7, 77, 84},
+  double times[] = {0,    8.3, 11.1, 13.6, 16.2, 24,   27.4, 32, 35,
+                    40.5, 47,  51,   55,   63,   69.8, 76,   84},
          scene[] = {0,  6.4,  10,   12.8, 16,   22, 24.4, 28, 30,
                     33, 38.3, 42.4, 46,   50.4, 55, 61,   66};
   for (int i = 1; i < 17; i++)
@@ -166,7 +166,10 @@ double timeline(double sec) {
                                 (times[i] - times[i - 1]);
   return 66;
 }
+#include "cat.inc"
 Pixels frame(double sec) {
+  if (sec >= 84)
+    return cat(sec - 84);
   double t = timeline(sec);
   Canvas g;
   double fade = s(t * 2) * s((66 - t) / 1.5);
@@ -240,8 +243,8 @@ Pixels frame(double sec) {
     for (int i = 0; i <= 10; i++)
       g.line(370 + 118 * i, 711, 370 + 118 * i, 751, ice, a * .5);
     g.line(370, 731, 370 + 708 * k, 731, hot, a, 5);
-    g.label("2 m/s   ×   0.04 s   =   8 cm", 370, 858, 53, white, a * s(t - 25),
-            true);
+    g.label("2 m/s   ×   (1/60 s)   ≈   3.33 cm", 370, 858, 53, white,
+            a * s(t - 25), true);
     g.star(370 + 708 * k, 731, 16, a);
   }
   if (t > 33 && t < 39) {
@@ -259,16 +262,16 @@ Pixels frame(double sec) {
                 a * s(t - 43), true, true);
   }
   if (sec > 64.5 && sec < 71)
-    title("60 FPS    /    16.67 ms", 220, 56, s(sec - 64.5) * s(71 - sec),
+    title("60 FPS    /    16.67 ms", 220, 56, s(sec - 63.5) * s(70 - sec),
           white, true);
   if (sec > 71)
-    title(sec < 77 ? "25 FPS    /    40 ms" : "12 000 × 25 = 300 000", 920, 56,
-          fade * s(sec - 71), white, true);
+    title(sec < 76 ? "60 FPS    /    16.67 ms" : "12 000 × 60 = 720 000", 920,
+          56, fade * s(sec - 70), white, true);
   cairo_surface_flush(g.surf);
   return std::move(g.buf);
 }
 void score() {
-  FILE *f = fopen("score.raw", "wb");
+  FILE *f = fopen("score90.raw", "wb");
   mt19937 gen(1);
   double noise = 0;
   for (int n = 0; n < 48000 * D; n++) {
@@ -297,6 +300,15 @@ void score() {
           v += .11 * sin(tau * (49 * h + 2 * (1 - exp(-24 * h)))) * exp(-3 * h);
       }
       float sample = v * s(t * 2) * s((D - t) / 2.6) * (.43 + .57 * s(t - 7));
+      double hit = t - 86.7;
+      if (hit > 0)
+        sample += .11 * sin(tau * 880 * hit) * exp(-6 * hit);
+      double m = t - 88.1;
+      if (m > 0 && m < .65) {
+        double phase = tau * (490 * m + 57 * sin(4.7 * m));
+        sample += .085 * s(m * 16) * s((.65 - m) * 5) *
+                  (sin(phase) + .32 * sin(phase * 2));
+      }
       fwrite(&sample, 4, 1, f);
     }
   }
@@ -304,21 +316,26 @@ void score() {
 }
 int main(int argc, char **argv) {
   init();
-  if (argc > 1) {
+  bool tail = argc > 1 && string(argv[1]) == "tail";
+  bool clip = argc > 1 && string(argv[1]) == "clip";
+  if (argc > 1 && !tail && !clip) {
     auto p = frame(atof(argv[1]));
     fwrite(p.data(), 4, W * H, stdout);
     return 0;
   }
-  score();
-  for (int n = 0; n < D * F; n += 6) {
+  if (!clip)
+    score();
+  int fps = clip ? 120 : F;
+  int end = clip ? 16 * fps : D * fps;
+  for (int n = clip ? 11 * fps : (tail ? 84 * fps : 0); n < end; n += 6) {
     vector<future<Pixels>> jobs;
-    for (int i = n; i < min(n + 6, D * F); i++)
-      jobs.emplace_back(async(launch::async, frame, i / double(F)));
+    for (int i = n; i < min(n + 6, end); i++)
+      jobs.emplace_back(async(launch::async, frame, i / double(fps)));
     for (auto &job : jobs) {
       auto p = job.get();
       fwrite(p.data(), 4, W * H, stdout);
     }
-    if (n % 150 == 0)
-      fprintf(stderr, "%d s\n", n / F);
+    if (n % 600 == 0)
+      fprintf(stderr, "%d s\n", n / fps);
   }
 }
